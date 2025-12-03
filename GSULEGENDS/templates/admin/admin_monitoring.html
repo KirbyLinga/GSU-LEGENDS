@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - GSU System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/admin_monitoring.css') }}">
+    <script src="{{ url_for('static', filename='JS/admin_monitoring.js') }}"></script>
+</head>
+<body>
+    {% include 'admin/admin_sidebar.html' %}
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="graph-header">
+            <h1><i class="fas fa-users"></i> Attendance & Cleaning Tracker</h1>
+            <p>Monitor employee attendance and building cleaning status</p>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-section">
+            <div class="controls-row">
+                <div class="search-filter-group">
+                    <input type="text" class="search-input" placeholder=" Search employee name..." id="searchInput">
+                    <div class="filter-display" id="monthDisplay"></div>
+                    <select class="filter-select" id="departmentFilter">
+                        <option value="all">All Departments</option>
+                        <option value="utility">Utility</option>
+                        <option value="driver">Driver</option>
+                        <option value="admin">Admin</option>
+                        <option value="welder">Welder</option>
+                        <option value="mechanic">Mechanic</option>
+                        <option value="carpenter">Carpenter</option>
+                    </select>
+                </div>
+                <div class="action-buttons-group">
+                    <button class="btn-primary" onclick="openAddEmployeeModal()">
+                        <i class="fas fa-user-plus"></i> Add Employee
+                    </button>
+                    <button class="btn-secondary" onclick="generateComprehensiveReport()">
+                        <i class="fas fa-file-alt"></i> Generate Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reset Section -->
+            <div class="reset-section">
+                <div class="reset-info">
+                    <i class="fas fa-info-circle"></i>
+                    Cleaning status will automatically reset at midnight. You can also reset manually.
+                </div>
+                <button class="btn-reset" onclick="resetCleaningStatus()">
+                    <i class="fas fa-redo"></i> Reset Cleaning Status
+                </button>
+            </div>
+        </div>
+
+        <!-- Employee Table -->
+        <div class="employee-table-container">
+            <table class="employee-table" id="employeeTable">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Department</th>
+                        <th>Position</th>
+                        <th>Assigned Building</th>
+                        <th>Cleaning Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeBody">
+                    <!-- Table remains empty - no employees displayed -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Card Layout -->
+        <div class="employee-cards-mobile" id="employeeCards">
+            <!-- Cards remain empty - no employees displayed -->
+        </div>
+    </div>
+
+    <!-- Add Employee Modal -->
+    <div id="addEmployeeModal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px);">
+        <div class="modal-content" style="background-color: #ffffff; border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+            <h2 style="font-size: 1.8rem; font-weight: 600; color: #000; margin-bottom: 1.5rem;">Add New Employee</h2>
+            <form onsubmit="addEmployee(event)" id="employeeForm">
+                <div style="margin-bottom: 1rem; text-align: left;">
+                    <label for="employeeName" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Employee Name</label>
+                    <input type="text" id="employeeName" placeholder="Enter employee name" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 1rem; text-align: left;">
+                    <label for="employeePosition" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Position</label>
+                    <input type="text" id="employeePosition" placeholder="Enter position (letters only)" pattern="[a-zA-Z\s]+" title="Only letters and spaces are allowed" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                    <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">Only letters and spaces allowed</small>
+                </div>
+                <div style="margin-bottom: 1rem; text-align: left;">
+                    <label for="employeeDepartment" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Department</label>
+                    <select id="employeeDepartment" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                        <option value="utility">Utility</option>
+                        <option value="driver">Driver</option>
+                        <option value="admin">Admin</option>
+                        <option value="welder">Welder</option>
+                        <option value="mechanic">Mechanic</option>
+                        <option value="carpenter">Carpenter</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 1rem; text-align: left;">
+                    <label for="employeeLocation" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Work Location / Assigned Building</label>
+                    <input type="text" id="employeeLocation" placeholder="e.g., CIT Building" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 1.5rem; text-align: left;">
+                    <label for="employeePhoto" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Employee Photo</label>
+                    <div class="file-input-container">
+                        <input type="file" id="employeePhoto" class="file-input" accept="image/*">
+                        <label for="employeePhoto" class="file-input-label">
+                            <i class="fas fa-cloud-upload-alt"></i> Choose an image file
+                        </label>
+                    </div>
+                    <div class="image-preview" id="imagePreview">
+                        <img id="previewImage" src="#" alt="Preview">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button type="submit" style="background-color: #007bff; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Add Employee</button>
+                    <button type="button" onclick="closeAddEmployeeModal()" style="background-color: #6c757d; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Building Cleaning Modal -->
+    <div id="buildingCleaningModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Building Cleaning Status</h2>
+                <button class="close-btn" onclick="closeBuildingCleaningModal()">&times;</button>
+            </div>
+            <div id="buildingCleaningContent">
+                <!-- Content populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+    <!-- Attendance Details Modal -->
+    <div id="attendanceModal" class="modal">
+        <div class="modal-content attendance-modal-content">
+            <div class="modal-header">
+                <h2 id="attendanceModalTitle">Attendance Details</h2>
+                <button class="close-btn" onclick="closeAttendanceModal()">&times;</button>
+            </div>
+            <div id="attendanceDetails">
+                <!-- Attendance grid will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <div id="login-modal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px);">
+        <div class="modal-content" style="background-color: #ffffff; border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+            <img src="{{ url_for('static', filename='images/LOGO.jpg') }}" alt="GSU Logo" style="width: 80px; height: 80px; margin-bottom: 1rem; border-radius: 50%;">
+            <h2 style="font-size: 1.8rem; font-weight: 600; color: #000; margin-bottom: 1.5rem;">Login to GSU System</h2>
+            <form action="{{ url_for('login') }}" method="POST">
+                <div style="margin-bottom: 1rem; text-align: left;">
+                    <label for="email" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Email Address</label>
+                    <input type="email" name="email" id="email" placeholder="Enter your email" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 1.5rem; text-align: left;">
+                    <label for="password" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Password</label>
+                    <input type="password" name="password" id="password" placeholder="Enter your password" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button type="submit" style="background-color: #007bff; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Login</button>
+                    <button type="button" onclick="hideLoginModal()" style="background-color: #6c757d; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="logout-modal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px);">
+        <div class="modal-content" style="background-color: #ffffff; border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+            <h2 style="font-size: 1.8rem; font-weight: 600; color: #000; margin-bottom: 1rem;">Confirm Logout</h2>
+            <p style="font-size: 1rem; color: #666; margin-bottom: 2rem;">Are you sure you want to log out?</p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button onclick="confirmLogout()" style="background-color: #dc3545; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Yes, Logout</button>
+                <button onclick="hideLogoutModal()" style="background-color: #6c757d; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Cancel</button>
+            </div>
+        </div>
+    </div>
+<script src="{{ url_for('static', filename='JS/admin_monitoring.js') }}"></script>
+
+    <script>
+        // Existing modal functions for Flask authentication
+        function showLoginModal() {
+            document.getElementById('login-modal').style.display = 'block';
+        }
+
+        function hideLoginModal() {
+            document.getElementById('login-modal').style.display = 'none';
+        }
+
+        function showLogoutModal() {
+            document.getElementById('logout-modal').style.display = 'block';
+        }
+
+        function hideLogoutModal() {
+            document.getElementById('logout-modal').style.display = 'none';
+        }
+
+        function confirmLogout() {
+            window.location.href = '{{ url_for("logout") }}';
+        }
+    </script>
+</body>
+</html>

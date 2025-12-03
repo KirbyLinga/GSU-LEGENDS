@@ -1,0 +1,97 @@
+<style>
+    .sidebar {
+        width: 250px;
+        height: 100vh;
+        background-image: linear-gradient(90deg, #001D39, #0A4174);
+        color: white;
+        padding: 20px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        left: 0;
+        top: 0;
+        overflow-y: auto;
+    }
+    .sidebar-header {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    .sidebar-logo {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid white;
+    }
+    .sidebar ul {
+        list-style-type: none;
+        padding: 0;
+        flex: 1;
+    }
+    .sidebar ul li {
+        margin: 15px 0;
+    }
+    .sidebar ul li a {
+        color: white;
+        text-decoration: none;
+        display: block;
+        padding: 12px 15px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        font-size: 16px;
+        font-weight: 500;
+    }
+    .sidebar ul li a i {
+        margin-right: 12px;
+        font-size: 18px;
+        width: 20px;
+        text-align: center;
+    }
+    .sidebar ul li a:hover {
+        background-color: rgba(255, 255, 255, 0.15);
+        transform: translateX(5px);
+    }
+    .sidebar ul li a.active {
+        background-color: rgba(255, 255, 255, 0.2);
+        font-weight: 600;
+    }
+
+    .main-content {
+        margin-left: 250px;
+        padding: 30px;
+        background-color: #f8f9fa;
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            width: 100%;
+            height: auto;
+            position: relative;
+        }
+        .main-content {
+            margin-left: 0;
+            padding: 20px;
+        }
+    }
+</style>
+<div class="sidebar">
+    <div class="sidebar-header">
+        <img src="{{ url_for('static', filename='images/LOGO.jpg') }}" alt="GSU Logo" class="sidebar-logo">
+    </div>
+    <ul>
+        <li><a href="{{ url_for('admin_dashboard') }}" class="{% if active_page == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-border-all"></i> Dashboard</a></li>
+        <li><a href="{{ url_for('admin_mail') }}" class="{% if active_page == 'mail' %}active{% endif %}"><i class="fas fa-envelope"></i> Mail</a></li>
+        <li><a href="{{ url_for('admin_maintenance') }}" class="{% if active_page == 'maintenance' %}active{% endif %}"><i class="fas fa-wrench"></i> Maintenance</a></li>
+        <li><a href="{{ url_for('admin_monitoring') }}" class="{% if active_page == 'monitoring' %}active{% endif %}"><i class="fas fa-eye"></i> Monitoring</a></li>
+        <li><a href="{{ url_for('admin_inventory') }}" class="{% if active_page == 'inventory' %}active{% endif %}"><i class="fas fa-boxes"></i> Inventory</a></li>
+        <li><a href="{{ url_for('admin_borrowing') }}" class="{% if active_page == 'borrowing' %}active{% endif %}"><i class="fas fa-hand-holding"></i> Borrowing</a></li>
+        <li><a href="{{ url_for('admin_graph') }}" class="{% if active_page == 'graph' %}active{% endif %}"><i class="fas fa-chart-line"></i> Graph</a></li>
+        <li><a href="{{ url_for('admin_archive') }}" class="{% if active_page == 'archive' %}active{% endif %}"><i class="fas fa-archive"></i> Archives</a></li>
+        <li><a href="{{ url_for('logout') }}" onclick="return confirm('Are you sure you want to logout?')"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+    </ul>
+</div>

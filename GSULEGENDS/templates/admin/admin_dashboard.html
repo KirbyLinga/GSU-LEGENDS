@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - GSU System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .notification-btn:hover {
+            background: #f0f0f0 !important;
+            color: #333 !important;
+        }
+
+        .alert-item:hover {
+            background: #e9ecef !important;
+        }
+    </style>
+</head>
+<body>
+    {% include 'admin/sidebar.html' %}
+
+    <div style="margin-left: 250px; padding: 20px;">
+        <!-- Notification Bell - Top Right Position -->
+        <div class="notification-container" style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
+            <button id="notificationBtn" class="notification-btn" style="background: none; border: none; font-size: 32px; color: #666; cursor: pointer; padding: 12px; border-radius: 50%; transition: all 0.3s ease; position: relative;">
+                <i class="fas fa-bell"></i>
+                <span id="alertCount" class="alert-count" style="display: none; position: absolute; top: 5px; right: 5px; background: #dc3545; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: bold;">0</span>
+            </button>
+
+            <!-- Notification Dropdown -->
+            <div id="notificationDropdown" class="notification-dropdown" style="display: none; position: absolute; top: 50px; right: 0; background: white; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); width: 350px; max-height: 400px; overflow-y: auto; z-index: 1000; border: 1px solid #e0e0e0;">
+                <div class="dropdown-header" style="background: linear-gradient(135deg, #ff6b6b, #ee5a52); color: white; padding: 15px; border-radius: 10px 10px 0 0;">
+                    <h4 style="margin: 0; font-size: 16px;"><i class="fas fa-exclamation-triangle"></i> Stock Alerts</h4>
+                    <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 12px;">Items needing attention</p>
+                </div>
+                <div id="alertsList" class="alerts-list" style="padding: 10px;">
+                    <!-- Alerts will be populated here -->
+                </div>
+                <div id="noAlertsDropdown" class="no-alerts-dropdown" style="display: none; text-align: center; padding: 30px 20px; color: #6c757d;">
+                    <i class="fas fa-check-circle" style="font-size: 32px; color: #28a745; margin-bottom: 10px;"></i>
+                    <p style="margin: 0; font-size: 14px;">All items are well stocked!</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="login-modal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px);">
+        <div class="modal-content" style="background-color: #ffffff; border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+            <img src="{{ url_for('static', filename='images/LOGO.jpg') }}" alt="GSU Logo" style="width: 80px; height: 80px; margin-bottom: 1rem; border-radius: 50%;">
+            <h2 style="font-size: 1.8rem; font-weight: 600; color: #000; margin-bottom: 1.5rem;">Login to GSU System</h2>
+            <form action="{{ url_for('login') }}" method="POST">
+                <div style="margin-bottom: 1rem; text-align: left;">
+                    <label for="email" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Email Address</label>
+                    <input type="email" name="email" id="email" placeholder="Enter your email" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 1.5rem; text-align: left;">
+                    <label for="password" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Password</label>
+                    <input type="password" name="password" id="password" placeholder="Enter your password" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button type="submit" style="background-color: #007bff; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Login</button>
+                    <button type="button" onclick="hideLoginModal()" style="background-color: #6c757d; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="logout-modal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px);">
+        <div class="modal-content" style="background-color: #ffffff; border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+            <h2 style="font-size: 1.8rem; font-weight: 600; color: #000; margin-bottom: 1rem;">Confirm Logout</h2>
+            <p style="font-size: 1rem; color: #666; margin-bottom: 2rem;">Are you sure you want to log out?</p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button onclick="confirmLogout()" style="background-color: #dc3545; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Yes, Logout</button>
+                <button onclick="hideLogoutModal()" style="background-color: #6c757d; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Cancel</button>
+            </div>
+        </div>
+
+        <div class="graph-header">
+            <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+            <p>Overview of system status and key metrics</p>
+        </div>
+
+        <!-- Report Generation Section -->
+        <div style="background: white; padding: 25px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+            <h3 style="margin: 0 0 15px 0; color: #001D39;"><i class="fas fa-file-pdf"></i> Generate Reports</h3>
+            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                <button onclick="generateAttendanceReport()" style="background: linear-gradient(135deg, #4CAF50, #45a049); color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);">
+                    <i class="fas fa-file-pdf"></i> Generate PDF Report
+                </button>
+                <button onclick="generateHTMLAttendanceReport()" style="background: linear-gradient(135deg, #2196F3, #1976D2); color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);">
+                    <i class="fas fa-code"></i> Generate HTML Report
+                </button>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <label for="reportMonth" style="font-weight: 600; color: #001D39;">Month:</label>
+                    <select id="reportMonth" style="padding: 8px 12px; border: 2px solid #e1e8ed; border-radius: 8px; font-size: 14px;">
+                        <option value="1">January</option>
+                        <option value="2">February</option>
+                        <option value="3">March</option>
+                        <option value="4">April</option>
+                        <option value="5">May</option>
+                        <option value="6">June</option>
+                        <option value="7">July</option>
+                        <option value="8">August</option>
+                        <option value="9">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                    <label for="reportYear" style="font-weight: 600; color: #001D39;">Year:</label>
+                    <select id="reportYear" style="padding: 8px 12px; border: 2px solid #e1e8ed; border-radius: 8px; font-size: 14px;">
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                    </select>
+                    <label for="reportDepartment" style="font-weight: 600; color: #001D39;">Department:</label>
+                    <select id="reportDepartment" style="padding: 8px 12px; border: 2px solid #e1e8ed; border-radius: 8px; font-size: 14px;">
+                        <option value="all">All Departments</option>
+                        <option value="utility">Utility</option>
+                        <option value="driver">Driver</option>
+                        <option value="admin">Admin</option>
+                        <option value="welder">Welder</option>
+                        <option value="mechanic">Mechanic</option>
+                        <option value="carpenter">Carpenter</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function showLoginModal() {
+            document.getElementById('login-modal').style.display = 'block';
+        }
+
+        function hideLoginModal() {
+            document.getElementById('login-modal').style.display = 'none';
+        }
+
+        function showLogoutModal() {
+            document.getElementById('logout-modal').style.display = 'block';
+        }
+
+        function hideLogoutModal() {
+            document.getElementById('logout-modal').style.display = 'none';
+        }
+
+        function confirmLogout() {
+            window.location.href = '{{ url_for("logout") }}';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const loginModal = document.getElementById('login-modal');
+            const logoutModal = document.getElementById('logout-modal');
+            if (event.target == loginModal) {
+                hideLoginModal();
+            }
+            if (event.target == logoutModal) {
+                hideLogoutModal();
+            }
+        }
+
+        // Load stock alerts on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStockAlerts();
+
+            // Notification bell click handler
+            document.getElementById('notificationBtn').addEventListener('click', toggleNotificationDropdown);
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(event) {
+                const notificationContainer = document.querySelector('.notification-container');
+                const dropdown = document.getElementById('notificationDropdown');
+
+                if (!notificationContainer.contains(event.target)) {
+                    dropdown.style.display = 'none';
+                }
+            });
+        });
+
+        function toggleNotificationDropdown() {
+            const dropdown = document.getElementById('notificationDropdown');
+            const isVisible = dropdown.style.display === 'block';
+
+            if (isVisible) {
+                dropdown.style.display = 'none';
+            } else {
+                dropdown.style.display = 'block';
+                // Mark alerts as read (optional - you could add this functionality later)
+            }
+        }
+
+        async function loadStockAlerts() {
+            try {
+                const response = await fetch('/api/inventory/alerts');
+                const data = await response.json();
+
+                if (data.alerts && data.alerts.length > 0) {
+                    displayAlerts(data.alerts);
+                    updateNotificationBadge(data.alerts.length);
+                } else {
+                    showNoAlerts();
+                    hideNotificationBadge();
+                }
+            } catch (error) {
+                console.error('Error loading stock alerts:', error);
+            }
+        }
+
+        function updateNotificationBadge(count) {
+            const alertCount = document.getElementById('alertCount');
+            alertCount.textContent = count;
+            alertCount.style.display = count > 0 ? 'flex' : 'none';
+
+            // Add animation for new alerts
+            if (count > 0) {
+                alertCount.style.animation = 'pulse 2s infinite';
+            }
+        }
+
+        function hideNotificationBadge() {
+            document.getElementById('alertCount').style.display = 'none';
+        }
+
+        function displayAlerts(alerts) {
+            const alertsList = document.getElementById('alertsList');
+            const noAlertsDropdown = document.getElementById('noAlertsDropdown');
+
+            alertsList.innerHTML = '';
+
+            alerts.forEach(item => {
+                const alertItem = document.createElement('div');
+                alertItem.className = 'alert-item';
+                alertItem.style.cssText = `
+                    background: #f8f9fa;
+                    border-radius: 6px;
+                    padding: 12px;
+                    margin-bottom: 8px;
+                    border-left: 3px solid ${item.current_stock === 0 ? '#dc3545' : '#ffc107'};
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                `;
+
+                alertItem.onmouseover = function() {
+                    this.style.background = '#e9ecef';
+                };
+
+                alertItem.onmouseout = function() {
+                    this.style.background = '#f8f9fa';
+                };
+
+                const status = item.current_stock === 0 ? 'Out of Stock' : 'Low Stock';
+                const statusColor = item.current_stock === 0 ? '#dc3545' : '#d39e00';
+
+                alertItem.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div style="flex: 1;">
+                            <h5 style="margin: 0 0 4px 0; color: #333; font-size: 14px; font-weight: 600;">${item.name}</h5>
+                            <p style="margin: 0; color: #666; font-size: 12px;">
+                                ${item.category} • ${item.current_stock} ${item.unit} (Alert: ≤${item.stock_alert})
+                            </p>
+                        </div>
+                        <span style="background: ${statusColor}; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: bold; white-space: nowrap;">
+                            ${status}
+                        </span>
+                    </div>
+                `;
+
+                // Click to go to inventory page
+                alertItem.onclick = function() {
+                    window.location.href = '/admin_inventory';
+                };
+
+                alertsList.appendChild(alertItem);
+            });
+
+            alertsList.style.display = 'block';
+            noAlertsDropdown.style.display = 'none';
+        }
+
+        function showNoAlerts() {
+            document.getElementById('alertsList').style.display = 'none';
+            document.getElementById('noAlertsDropdown').style.display = 'block';
+        }
+
+        function generateAttendanceReport() {
+            const month = document.getElementById('reportMonth').value;
+            const year = document.getElementById('reportYear').value;
+            const department = document.getElementById('reportDepartment').value;
+
+            // Set current month/year as default if not selected
+            const currentDate = new Date();
+            const currentMonth = currentDate.getMonth() + 1;
+            const currentYear = currentDate.getFullYear();
+
+            const selectedMonth = month || currentMonth;
+            const selectedYear = year || currentYear;
+
+            // Build URL with parameters
+            const url = `/generate_attendance_pdf_report?month=${selectedMonth}&year=${selectedYear}&department=${department}`;
+
+            // Open in new tab/window
+            window.open(url, '_blank');
+        }
+
+        async function generateHTMLAttendanceReport() {
+            const month = document.getElementById('reportMonth').value;
+            const year = document.getElementById('reportYear').value;
+            const department = document.getElementById('reportDepartment').value;
+
+            // Set current month/year as default if not selected
+            const currentDate = new Date();
+            const currentMonth = currentDate.getMonth() + 1;
+            const currentYear = currentDate.getFullYear();
+
+            const selectedMonth = month || currentMonth;
+            const selectedYear = year || currentYear;
+
+            if (!confirm('Generate HTML attendance report? This will download an HTML file with full CSS styling.')) {
+                return;
+            }
+
+            try {
+                // Find the HTML report button
+                const htmlBtn = document.querySelector('button[onclick*="generateHTMLAttendanceReport"]');
+                const originalHTML = htmlBtn.innerHTML;
+                htmlBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+                htmlBtn.disabled = true;
+
+                // Build URL with parameters
+                const url = `/generate_html_attendance_report?month=${selectedMonth}&year=${selectedYear}&department=${department}`;
+
+                // Generate the report
+                const response = await fetch(url);
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const downloadUrl = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = `attendance_report_${selectedYear}_${selectedMonth}.html`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(downloadUrl);
+                    document.body.removeChild(a);
+
+                    // Show success message with option to open
+                    if (confirm('HTML report generated successfully! Would you like to open it now?')) {
+                        window.open(downloadUrl);
+                    }
+                } else {
+                    throw new Error('Failed to generate report');
+                }
+            } catch (error) {
+                console.error('Error generating HTML report:', error);
+                alert('Error generating HTML report. Please try again.');
+            } finally {
+                // Restore button
+                const htmlBtn = document.querySelector('button[onclick*="generateHTMLAttendanceReport"]');
+                htmlBtn.innerHTML = '<i class="fas fa-code"></i> Generate HTML Report';
+                htmlBtn.disabled = false;
+            }
+        }
+
+        // Set default values for month and year selectors
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentDate = new Date();
+            const currentMonth = currentDate.getMonth() + 1;
+            const currentYear = currentDate.getFullYear();
+
+            document.getElementById('reportMonth').value = currentMonth;
+            document.getElementById('reportYear').value = currentYear;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - GSU System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/admin_graph.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    {% include 'admin/admin_sidebar.html' %}
+
+    <div class="main-content">
+        <div class="graph-header">
+            <h1><i class="fas fa-chart-line"></i> Analytics Dashboard</h1>
+            <p>Analyze borrowing patterns and inventory levels</p>
+        </div>
+
+        <div class="graph-controls">
+            <div class="search-container">
+                <input type="text" id="search-bar" placeholder="Search items..." class="search-input">
+            </div>
+            <div class="control-groups">
+                <div class="control-group">
+                    <label for="limit-select">Items to Show:</label>
+                    <select id="limit-select">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50" selected>50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="period-select">Time Period:</label>
+                    <select id="period-select">
+                        <option value="all">All Time</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="sort-select">Sort Order:</label>
+                    <select id="sort-select">
+                        <option value="desc">Highest to Lowest</option>
+                        <option value="asc">Lowest to Highest</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-container">
+            <div class="chart-wrapper">
+                <div class="chart-header">
+                    <h2 id="borrowed-chart-title"><i class="fas fa-hand-holding"></i> Most Borrowed Items (All Time)</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="borrowedChart"></canvas>
+                </div>
+                <div class="chart-footer">
+                    <small id="borrowed-last-updated" class="text-muted">Last updated: <span id="borrowed-timestamp"></span></small>
+                </div>
+            </div>
+
+            <div class="chart-wrapper">
+                <div class="chart-header">
+                    <h2><i class="fas fa-boxes"></i> Highest Stock Items</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="stockChart"></canvas>
+                </div>
+                <div class="chart-footer">
+                    <small id="stock-last-updated" class="text-muted">Last updated: <span id="stock-timestamp"></span></small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='JS/admin_graph.js') }}"></script>
+</body>
+</html>

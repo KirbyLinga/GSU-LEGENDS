@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - GSU System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/admin_graph.css') }}">
+</head>
+<body>
+    {% include 'admin/sidebar.html' %}
+
+    <div style="margin-left: 250px; padding: 20px;">
+        <div class="graph-header">
+            <h1><i class="fas fa-envelope"></i> Mail System</h1>
+            <p>Manage system communications and notifications</p>
+        </div>
+    </div>
+
+    <div id="login-modal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px);">
+        <div class="modal-content" style="background-color: #ffffff; border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+            <img src="{{ url_for('static', filename='images/LOGO.jpg') }}" alt="GSU Logo" style="width: 80px; height: 80px; margin-bottom: 1rem; border-radius: 50%;">
+            <h2 style="font-size: 1.8rem; font-weight: 600; color: #000; margin-bottom: 1.5rem;">Login to GSU System</h2>
+            <form action="{{ url_for('login') }}" method="POST">
+                <div style="margin-bottom: 1rem; text-align: left;">
+                    <label for="email" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Email Address</label>
+                    <input type="email" name="email" id="email" placeholder="Enter your email" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 1.5rem; text-align: left;">
+                    <label for="password" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Password</label>
+                    <input type="password" name="password" id="password" placeholder="Enter your password" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button type="submit" style="background-color: #007bff; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Login</button>
+                    <button type="button" onclick="hideLoginModal()" style="background-color: #6c757d; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="logout-modal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px);">
+        <div class="modal-content" style="background-color: #ffffff; border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+            <h2 style="font-size: 1.8rem; font-weight: 600; color: #000; margin-bottom: 1rem;">Confirm Logout</h2>
+            <p style="font-size: 1rem; color: #666; margin-bottom: 2rem;">Are you sure you want to log out?</p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button onclick="confirmLogout()" style="background-color: #dc3545; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Yes, Logout</button>
+                <button onclick="hideLogoutModal()" style="background-color: #6c757d; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showLoginModal() {
+            document.getElementById('login-modal').style.display = 'block';
+        }
+
+        function hideLoginModal() {
+            document.getElementById('login-modal').style.display = 'none';
+        }
+
+        function showLogoutModal() {
+            document.getElementById('logout-modal').style.display = 'block';
+        }
+
+        function hideLogoutModal() {
+            document.getElementById('logout-modal').style.display = 'none';
+        }
+
+        function confirmLogout() {
+            window.location.href = '{{ url_for("logout") }}';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const loginModal = document.getElementById('login-modal');
+            const logoutModal = document.getElementById('logout-modal');
+            if (event.target == loginModal) {
+                hideLoginModal();
+            }
+            if (event.target == logoutModal) {
+                hideLogoutModal();
+            }
+        }
+    </script>
+</body>
+</html>

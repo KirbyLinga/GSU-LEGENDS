@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - GSU System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/admin_borrowing.css') }}">
+    <script src="{{ url_for('static', filename='JS/admin_borrowing.js') }}"></script>
+</head>
+<body>
+    {% include 'admin/admin_sidebar.html' %}
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="graph-header">
+            <h1><i class="fas fa-hand-holding"></i> Equipment Borrowing</h1>
+            <p>Manage equipment borrowing and return transactions</p>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="tab active" data-tab="available">Available Equipment</div>
+            <div class="tab" data-tab="transactions">Borrowing Transactions</div>
+        </div>
+
+        <!-- Available Equipment Tab -->
+        <div class="tab-content active" id="available">
+            <div class="controls">
+                <div class="filter-controls">
+                    <select id="categoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="Electric">Electric</option>
+                        <option value="Plumbing">Plumbing</option>
+                        <option value="Aircon">Aircon</option>
+                        <option value="Masonry">Masonry</option>
+                        <option value="Carpentry">Carpentry</option>
+                    </select>
+                    
+                    <input type="text" id="searchAvailable" class="search-box" placeholder="Search equipment...">
+                </div>
+            </div>
+            
+            <div class="inventory-grid" id="availableEquipment">
+                <!-- Available equipment will be populated by JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Transactions Tab -->
+        <div class="tab-content" id="transactions">
+            <div class="controls">
+                <div class="filter-controls">
+                    <select id="statusFilter">
+                        <option value="all">All Status</option>
+                        <option value="borrowed">Borrowed</option>
+                        <option value="returned">Returned</option>
+                        <option value="overdue">Overdue</option>
+                    </select>
+
+                    <input type="text" id="searchTransactions" class="search-box" placeholder="Search transactions...">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Images</th>
+                            <th>Borrower</th>
+                            <th>Items</th>
+                            <th>Borrow Date</th>
+                            <th>Return Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsTableBody">
+                        <!-- Transactions will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Mobile Card Layout (if needed) -->
+        <div class="employee-cards-mobile" id="borrowingCards" style="display: none;">
+            <!-- Cards will be populated by JavaScript if needed -->
+        </div>
+    </div>
+
+    <!-- Borrow Modal -->
+    <div id="borrowModal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px);">
+        <div class="modal-content" style="background-color: #ffffff; border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 600px; text-align: center; box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-height: 90vh; overflow-y: auto;">
+            <h2 style="font-size: 1.8rem; font-weight: 600; color: #000; margin-bottom: 1.5rem;">Borrow Equipment</h2>
+            <form id="borrowForm">
+                <div style="margin-bottom: 1rem; text-align: left;">
+                    <label for="borrower" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Borrower Name *</label>
+                    <input type="text" id="borrower" placeholder="Enter borrower name" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-bottom: 1rem;">
+                    <div style="flex: 1; text-align: left;">
+                        <label for="borrowDate" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Borrow Date</label>
+                        <input type="date" id="borrowDate" readonly style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box; background-color: #f8f9fa;">
+                    </div>
+                    <div style="flex: 1; text-align: left;">
+                        <label for="expectedReturn" style="display: block; font-size: 0.9rem; color: #333; margin-bottom: 0.5rem;">Expected Return Date *</label>
+                        <input type="date" id="expectedReturn" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                        <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">Auto-set to 1 week from today</small>
+                    </div>
+                </div>
+
+
+                <h4 style="font-size: 1.1rem; font-weight: 600; color: #333; margin-bottom: 0.5rem;">Selected Items</h4>
+                <div class="selected-items" id="selectedItems" style="margin-bottom: 1.5rem; border: 1px solid #eee; border-radius: 8px; padding: 0.5rem; text-align: left;">
+                    <div id="selectedItemsList">
+                        <!-- Selected items will appear here -->
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button type="submit" style="background-color: #007bff; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Submit Borrow Request</button>
+                    <button type="button" onclick="closeBorrowModal()" style="background-color: #6c757d; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: 0.3s ease;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Return Modal -->
+    <div class="modal" id="returnModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Return Equipment</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="returnForm">
+                    <input type="hidden" id="returnTransactionId">
+                    <div id="returnItemsList">
+                        <!-- Items to return will appear here -->
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="returnNotes">Notes</label>
+                        <textarea id="returnNotes" class="form-control" rows="3" placeholder="Any notes about the returned items..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" class="success" style="width: 100%;">Confirm Return</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,219 @@
+<html>
+<head>
+    <title>Welcome to GSU Monitoring System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/landingpage.css') }}">
+</head>
+
+<body>
+    <nav id="mainNav">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <img src="{{ url_for('static', filename='images/LOGO.jpg') }}" alt="GSU Logo">
+                <span>GSU Monitoring System</span>
+            </a>
+
+            <div class="button">
+                <a href="#" onclick="showLoginModal()" class="btn btn-outline">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Background Image -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">GSU<br>MONITORING SYSTEM</h1>
+            <h2 class="hero-subtitle">INVENTORY MANAGEMENT SYSTEM</h2>
+            <p class="hero-description">"Manage and monitor all your equipment and areas in one system."</p>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="features-container">
+            <div class="section-title">
+                <h2>What We Do</h2>
+                <p>The GSU Monitoring System is dedicated to providing comprehensive inventory tracking and management solutions. We aim to streamline operations, optimize resources, and provide real-time insights through advanced monitoring and analytics.</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3><i class="fas fa-clipboard-check"></i> Area Monitoring</h3>
+                    <p>Track completion status of different campus areas with visual progress indicators and real-time status updates for efficient facility management.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3><i class="fas fa-boxes"></i> Inventory Tracking</h3>
+                    <p>Monitor stock levels across all departments with automated alerts for low inventory and comprehensive item usage tracking.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3><i class="fas fa-exchange-alt"></i> Borrowing System</h3>
+                    <p>Streamline equipment and resource borrowing with automated tracking, due date management, and return reminder systems.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3><i class="fas fa-chart-bar"></i> Analytics & Reports</h3>
+                    <p>Gain valuable insights with comprehensive usage trends, performance metrics, and data-driven decision support tools.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3><i class="fas fa-tasks"></i> Checklist Management</h3>
+                    <p>Create and manage custom checklists for maintenance, inspections, and routine tasks with visual completion tracking.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3><i class="fas fa-user-shield"></i> Admin Controls</h3>
+                    <p>Maintain complete oversight with comprehensive user permission management, request approvals, and system administration tools.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3><i class="fas fa-bell"></i> Real-time Alerts</h3>
+                    <p>Receive instant notifications for critical updates, low stock levels, overdue items, and system maintenance requirements.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3><i class="fas fa-mobile-alt"></i> Mobile Access</h3>
+                    <p>Access all monitoring features on-the-go with our responsive mobile interface designed for seamless touch interaction.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simple Footer Section -->
+    <footer>
+        <div class="researchers">
+            <span>Sir Jun</span>
+            <span>Sir Wise</span>
+            <span>Sir Veenus</span>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); animation: fadeIn 0.3s ease-out;">
+        <div class="modal-content" style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 350px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.7); animation: modalSlideIn 0.4s ease-out forwards; border: 1px solid rgba(255, 255, 255, 0.2);">
+            <!-- Close button -->
+            <button onclick="hideLoginModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; color: #6c757d; cursor: pointer; padding: 5px; border-radius: 50%; transition: all 0.2s ease; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">&times;</button>
+
+            <!-- Logo and Title -->
+            <div style="margin-bottom: 2rem;">
+                <img src="{{ url_for('static', filename='images/LOGO.jpg') }}" alt="GSU Logo" style="width: 70px; height: 70px; margin-bottom: 1rem; border-radius: 50%; border: 3px solid #007bff; box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2);">
+                <h2 style="font-size: 1.6rem; font-weight: 700; color: #2c3e50; margin: 0; background: linear-gradient(135deg, #007bff, #0056b3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Welcome Back</h2>
+                <p style="color: #6c757d; margin: 0.5rem 0 0 0; font-size: 0.95rem;">Sign in to your GSU account</p>
+            </div>
+
+            <form action="{{ url_for('login') }}" method="POST" style="width: 100%;">
+                <div style="margin-bottom: 1.5rem; text-align: left;">
+                    <label for="email" style="display: block; font-size: 0.9rem; font-weight: 600; color: #2c3e50; margin-bottom: 0.5rem;">
+                        <i class="fas fa-envelope" style="margin-right: 8px; color: #007bff;"></i>Email Address
+                    </label>
+                    <div style="position: relative;">
+                        <input type="email" name="email" id="email" placeholder="Enter your email address" required
+                               style="width: 100%; padding: 0.875rem 1rem 0.875rem 3rem; border: 2px solid #e9ecef; border-radius: 12px; font-size: 1rem; box-sizing: border-box; transition: all 0.3s ease; background: #ffffff; outline: none;">
+                        <i class="fas fa-envelope" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #adb5bd; font-size: 0.9rem;"></i>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 2rem; text-align: left;">
+                    <label for="password" style="display: block; font-size: 0.9rem; font-weight: 600; color: #2c3e50; margin-bottom: 0.5rem;">
+                        <i class="fas fa-lock" style="margin-right: 8px; color: #007bff;"></i>Password
+                    </label>
+                    <div style="position: relative;">
+                        <input type="password" name="password" id="password" placeholder="Enter your password" required
+                               style="width: 100%; padding: 0.875rem 3rem 0.875rem 3rem; border: 2px solid #e9ecef; border-radius: 12px; font-size: 1rem; box-sizing: border-box; transition: all 0.3s ease; background: #ffffff; outline: none;">
+                        <i class="fas fa-lock" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #adb5bd; font-size: 0.9rem;"></i>
+                        <button type="button" onclick="togglePassword()" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #adb5bd; cursor: pointer; font-size: 0.9rem;">
+                            <i class="fas fa-eye" id="password-toggle"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; justify-content: center; margin-bottom: 1.5rem;">
+                    <button type="submit" style="flex: 1; background: linear-gradient(135deg, #007bff, #0056b3); color: #fff; padding: 0.875rem 1.5rem; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);">
+                        <i class="fas fa-sign-in-alt" style="margin-right: 8px;"></i>Sign In
+                    </button>
+                    <button type="button" onclick="hideLoginModal()" style="flex: 1; background: #6c757d; color: #fff; padding: 0.875rem 1.5rem; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                        <i class="fas fa-times" style="margin-right: 8px;"></i>Cancel
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Animations -->
+
+    <script>
+        // Sticky navigation with scroll effect
+        window.addEventListener('scroll', function() {
+            const nav = document.getElementById('mainNav');
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        function showLoginModal() {
+            document.getElementById('login-modal').style.display = 'block';
+            // Focus on email input when modal opens
+            setTimeout(() => {
+                document.getElementById('email').focus();
+            }, 100);
+        }
+
+        function hideLoginModal() {
+            const modal = document.getElementById('login-modal');
+            modal.style.animation = 'fadeOut 0.3s ease-out';
+            setTimeout(() => {
+                modal.style.display = 'none';
+                modal.style.animation = '';
+            }, 300);
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('password-toggle');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.className = 'fas fa-eye';
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('login-modal');
+            if (event.target == modal) {
+                hideLoginModal();
+            }
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && document.getElementById('login-modal').style.display === 'block') {
+                hideLoginModal();
+            }
+        });
+
+        // Add fadeOut animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut {
+                from { opacity: 1; }
+                to { opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
